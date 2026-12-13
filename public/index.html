@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ur-Latn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awaz Tarjuma: Arabic ⇄ Urdu</title>
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Nastaliq+Urdu&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4f3;--card:#fff;--ink:#12312f;--soft:#5a7371;--line:#b9d0cd;--main:#0b7a6e;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1d1c;--card:#152b29;--ink:#e6f2f0;--soft:#98b3b0;--line:#2f4f4c;--main:#48c7b4;--on:#06201d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}
+h1{margin:0 0 16px;font-size:1.7rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:600 1rem Figtree,system-ui;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],.primary{background:var(--main);color:var(--on);border-color:var(--main)}
+button:disabled{opacity:.5}
+#drop{display:block;border:2px dashed var(--line);border-radius:20px;padding:40px 16px;text-align:center;background:var(--card);cursor:pointer;margin-bottom:12px}
+#drop.over,#drop:focus-within{border-color:var(--main)}
+#file{position:absolute;opacity:0;width:1px}
+audio{width:100%;margin:8px 0}
+.out{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.out p{margin:4px 0;font-size:1.3rem;white-space:pre-wrap}
+[lang=ar]{font-family:"Noto Naskh Arabic",serif;line-height:1.9}
+[lang=ur]{font-family:"Noto Nastaliq Urdu",serif;line-height:2.4}
+small,#status{color:var(--soft)}
+</style></head><body><main>
+<h1>Arabic ⇄ Urdu awaz tarjuma</h1>
+<div class="row" id="dirs">
+<button data-d="auto" aria-pressed="true">Khud pehchane</button>
+<button data-d="ar-ur" aria-pressed="false">Arabic → Urdu</button>
+<button data-d="ur-ar" aria-pressed="false">Urdu → Arabic</button>
+</div>
+<label id="drop"><strong>Audio file yahan drag karke chhorein</strong><br><small>ya click karke chunein (opus, ogg, mp3, m4a, wav; 14MB tak)</small>
+<input type="file" id="file" accept="audio/*,.opus,.ogg,.m4a"></label>
+<div class="row"><button id="rec">🎙 Record karein</button><button id="go" class="primary" disabled>Tarjuma karein</button></div>
+<div id="name"></div><audio id="preview" controls hidden></audio>
+<p id="status" role="status"></p>
+<section id="result" hidden>
+<div class="out"><small>Asal baat</small><p id="src" dir="rtl"></p></div>
+<div class="out"><small>Tarjuma</small><p id="dst" dir="rtl"></p>
+<div class="row"><button id="speak">🔊 Sunein</button><button id="copy">Copy</button><button id="send" class="primary" hidden>WhatsApp par bhejein</button></div>
+<audio id="tts" controls hidden></audio></div>
+</section>
+</main><script src="/app.js"></script></body></html>
