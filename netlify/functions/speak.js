@@ -7,7 +7,7 @@ export default async (request) => {
       return Response.json({ error: "Method not allowed" }, { status: 405 });
     }
 
-    const apiKey = Netlify.env.get("GEMINI_API_KEY");
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       throw new Error("Gemini API key missing");
