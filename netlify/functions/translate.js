@@ -22,14 +22,18 @@ async function transcribe(audio, type, language) {
 
 async function groq(audio, type, dir) {
   let source = { "ar-ur": "ar", "ur-ar": "ur" }[dir];
-  let t = await transcribe(audio, type, source);
-  if (!source) {
-    source = /^(ar|arabic)$/i.test(t.language) ? "ar" : "ur";
-    // Whisper aksar Urdu ko Hindi samajhta hai, is liye Urdu me dobara
-    if (source === "ur" && !/^(ur|urdu)$/i.test(t.language)) {
-      if (!/^(hi|hindi)$/i.test(t.language)) throw new Error("Zaban saaf nahi: " + t.language);
-      t = await transcribe(audio, type, "ur");
-    }
+  let t;
+  if (source) {
+    t = await transcribe(audio, type, source);
+  } else {
+    // Auto: Arabic aur Urdu dono me sun kar zyada yaqeen wala nateeja chunte hain
+    const [ar, ur] = await Promise.all([transcribe(audio, type, "ar"), transcribe(audio, type, "ur")]);
+    const score = x => x.segments?.length
+      ? x.segments.reduce((sum, g) => sum + g.avg_logprob, 0) / x.segments.length : -Infinity;
+    const a = score(ar), u = score(ur);
+    console.log("auto score ar:", a, "ur:", u);
+    source = a > u ? "ar" : "ur";
+    t = source === "ar" ? ar : ur;
   }
   const transcript = t.text?.trim();
   if (!transcript) throw new Error("Khali transcript");
