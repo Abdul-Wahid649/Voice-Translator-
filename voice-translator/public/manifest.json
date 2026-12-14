@@ -1,0 +1,5 @@
+{"name":"Awaz Tarjuma","short_name":"Tarjuma","start_url":"/","display":"standalone",
+"background_color":"#eef4f3","theme_color":"#0b7a6e",
+"icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}],
+"share_target":{"action":"/share","method":"POST","enctype":"multipart/form-data",
+"params":{"files":[{"name":"audio","accept":["audio/*",".opus",".ogg",".m4a"]}]}}}
