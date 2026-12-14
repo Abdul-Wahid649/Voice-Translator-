@@ -7,7 +7,7 @@ function setAudio(file, name) {
   const ext = name.split(".").pop().toLowerCase();
   const type = MIME[ext] || file.type.split(";")[0];
   if (!type.startsWith("audio/")) return status("Sirf audio file chunein");
-  if (file.size > 14 * 1024 * 1024) return status("File 14MB se bari hai");
+  if (file.size > 4 * 1024 * 1024) return status("File 14MB se bari hai");
   blob = new Blob([file], { type });
   $("name").textContent = name;
   $("preview").src = URL.createObjectURL(blob);
