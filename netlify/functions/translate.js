@@ -13,28 +13,35 @@ export default async (req) => {
 Return JSON: {"source":"ar" or "ur" or "other","transcript":"...","translation":"..."}.
 Use Arabic script. If there is no clear speech, or it is another language, set source to "other" and leave the other fields empty.`;
 
-    const model = process.env.TEXT_MODEL || "gemini-3.8-flash";
     const body = JSON.stringify({
       contents: [{ parts: [{ text: prompt },
         { inlineData: { mimeType: req.headers.get("content-type"), data: audio.toString("base64") } }] }],
       generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
     });
-    // Do koshishein, kul waqt Netlify ki 60 second limit ke andar
+    // Ek model ki limit khatam ho ya wo busy ho to agla model
+    const models = [process.env.TEXT_MODEL || "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+    const deadline = Date.now() + 55000;
     let r, data;
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (const [i, model] of models.entries()) {
+      const left = deadline - Date.now();
+      if (left < 3000) break;
       try {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          signal: AbortSignal.timeout(27000),
+          signal: AbortSignal.timeout(i === models.length - 1 ? left : Math.min(left, 22000)),
           body,
         });
         data = await r.json();
-        if (r.ok || ![500, 502, 503, 504].includes(r.status) || attempt === 2) break;
+        console.log(model, r.status);
+        if (r.ok || ![404, 429, 500, 502, 503, 504].includes(r.status)) break;
       } catch (e) {
-        if (attempt === 2) throw new Error("Gemini ne waqt par jawab nahi diya, dobara try karein");
+        console.log(model, e.name);
+        r = undefined;
       }
     }
+    if (!r) throw new Error("Gemini ne waqt par jawab nahi diya, dobara try karein");
+    if (r.status === 429) return Response.json({ error: "Aaj ki free limit khatam hai, baad me try karein" }, { status: 429 });
     if (!r.ok) throw new Error(data.error?.message || "Gemini API error");
     const out = JSON.parse((data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join(""));
     if (out.source === "other") return Response.json({ error: "Arabic ya Urdu awaz saaf sunai nahi di" }, { status: 422 });

@@ -1,4 +1,3 @@
-
 const TTS_MODEL = "gemini-3.8-flash-tts";
 
 export default async (request) => {
@@ -23,8 +22,10 @@ export default async (request) => {
       );
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`,
+    let response;
+    for (const model of [TTS_MODEL, "gemini-3.8-flash-lite-tts"]) {
+    response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
         headers: {
@@ -47,6 +48,8 @@ export default async (request) => {
         })
       }
     );
+      if (response.status !== 429) break;
+    }
 
     const data = await response.json();
 
